@@ -10,8 +10,6 @@ export default function Page() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null)
 
-  // This is temporary. Fix the actual implementation later.
-  const uuid = () => crypto.randomUUID();
   const handleSendMessage = async (text: string) => {
     if (!text.trim()) return
     setError(null)
@@ -38,8 +36,8 @@ export default function Page() {
       const assistantMessage: ChatMessage = {
         id: crypto.randomUUID(),
         role: "assistant",
-        content: "The message has been received.",
-        restaurants: data
+        content: data.message ? data.message : "",
+        restaurants: []
       }
 
       setMessages(prev => [...prev, assistantMessage])
@@ -49,25 +47,6 @@ export default function Page() {
       setLoading(false)
     }
   }
-
-  // This is temporary. Fix the actual implementation later.
-  useEffect(() => {
-    setMessages([
-      {
-        id: "1",
-        role: "user",
-        content: "Find cheap sushi in Los Angeles."
-      },
-      {
-        id: "2",
-        role: "assistant",
-        content: "Here are some options:",
-        restaurants: [{
-          name: "Sushi Bar, LA"
-        }]
-      }
-    ]);
-  }, []);
 
   return (
     <div className="flex flex-col h-dvh items-center justify-center p-4 bg-background text-foreground text-sm">

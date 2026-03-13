@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { validateCode, validateMessage } from "@/lib/validation"
+import { parseMessage } from "@/lib/parser"
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url)
@@ -16,19 +17,26 @@ export async function GET(req: NextRequest) {
 
   if (!validateMessage(message)) {
     return NextResponse.json(
-      { error: "Invalid message" },
+      { error: "Invalid Message" },
       { status: 400 }
     )
   }
 
   try {
-    return NextResponse.json({
-      message: "API working!",
-      userQuery: message
-    })
+    const params = await parseMessage(message!)
+    if (params.isValid) {
+      return NextResponse.json({
+        message: JSON.stringify(params)
+      })
+    } else {
+      return NextResponse.json({
+        message: "Please provide a valid restaurant query."
+      })
+    }
+
   } catch (error) {
     return NextResponse.json(
-      { error: "Internal server error" },
+      { error: "Internal Server Error" },
       { status: 500 }
     )
   }
