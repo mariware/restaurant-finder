@@ -8,7 +8,6 @@ interface ChatRestaurantListProps {
 export default function ChatRestaurantList({
   restaurants,
 }: ChatRestaurantListProps) {
-
   const containerRef = useRef<HTMLDivElement>(null)
   const [showScrollIndicator, setShowScrollIndicator] = useState(false)
 
@@ -26,15 +25,20 @@ export default function ChatRestaurantList({
 
   return (
     <div className="relative">
+      {!showScrollIndicator && (
+        <div className="pointer-events-none absolute top-0 left-0 right-0 flex justify-center bg-linear-to-b from-background from-50% to-transparent pt-2 pb-8 text-xs text-foreground">
+          scroll up here for more
+        </div>
+      )}
       <div
         ref={containerRef}
         onScroll={checkScroll}
-        className="flex flex-col gap-2 mt-2 max-h-40 overflow-y-scroll scrollbar-hide"
+        className="flex flex-col bg-primary/20 rounded-xl p-2 gap-2 mt-2 max-h-60 overflow-y-scroll scrollbar-hide"
       >
         {restaurants.map((restaurant) => (
           <div
             key={restaurant.id}
-            className="rounded-lg border p-2 px-4 border-foreground"
+            className="rounded-lg border p-2 px-4 bg-background border-foreground"
           >
             <div className="font-bold">
               {restaurant.name}
@@ -64,7 +68,7 @@ export default function ChatRestaurantList({
       </div>
       {showScrollIndicator && (
         <div className="pointer-events-none absolute bottom-0 left-0 right-0 flex justify-center bg-linear-to-t from-background from-50% to-transparent pt-8 pb-2 text-xs text-foreground">
-          scroll for more
+          scroll down here for more
         </div>
       )}
     </div>

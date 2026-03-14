@@ -24,7 +24,7 @@ const ChatInput: React.FC<ChatInputProps> = ({ onSend }) => {
   }
 
   return (
-    <div className="p-2 bg-primary dark:bg-primary/50 rounded-xl">
+    <div className="p-2 bg-primary dark:bg-primary/50 rounded-xl mb-4">
       <InputGroup className="bg-primary-foreground dark:bg-primary text-primary rounded-md dark:text-foreground">
         <InputGroupTextarea
           id="block-end-textarea"
@@ -41,7 +41,7 @@ const ChatInput: React.FC<ChatInputProps> = ({ onSend }) => {
             className="bg-primary dark:bg-background ml-auto rounded-full size-8 group"
             onClick={handleSend}
             aria-label="Send">
-            <PaperPlaneTiltIcon size={16} weight="fill" className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            <PaperPlaneTiltIcon size={16} weight="fill" className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-200" />
           </InputGroupButton>
         </InputGroupAddon>
       </InputGroup>

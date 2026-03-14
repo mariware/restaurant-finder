@@ -1,5 +1,6 @@
 import ChatMessage from './ChatMessage'
 import ChatInput from './ChatInput'
+import { useAutoScroll } from '@/hooks/useAutoScroll'
 
 interface ChatContainerProps {
   messages: ChatMessage[]
@@ -8,10 +9,12 @@ interface ChatContainerProps {
 }
 
 const ChatContainer = ({ messages, loading, onSend }: ChatContainerProps) => {
+  const containerRef = useAutoScroll([messages])
+
   return (
     <div className="flex flex-col h-screen w-full md:max-w-md lg:max-w-lg xl:max-w-xl md:mx-auto">
       {/* Conversation History */}
-      <div className="flex-1 w-full overflow-y-auto p-4 space-y-2 scrollbar-hide">
+      <div ref={containerRef} className="flex-1 w-full mb-8 overflow-y-auto p-4 space-y-2 scrollbar-hide">
         {messages.map((message) => (
           <ChatMessage key={message.id} message={message} />
         ))}
