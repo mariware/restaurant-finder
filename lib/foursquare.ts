@@ -50,6 +50,10 @@ export async function searchRestaurants(
 
   if (!res.ok) {
     console.error("[searchRestaurants] HTTP error:", res.status, res.statusText)
+    if (res.status === 400) {
+      console.error("[searchRestaurants] Returning empty array fallback.")
+      return []
+    }
     throw new Error("Foursquare API request failed.")
   }
 

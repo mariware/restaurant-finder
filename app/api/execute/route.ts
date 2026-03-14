@@ -28,17 +28,24 @@ export async function GET(req: NextRequest) {
 
     if (!params.isValid) {
       return NextResponse.json({
-        message: "Please provide a valid restaurant query.",
+        message: "I apologize but I can only help with restaurant queries. What type of restaurant are you looking for?",
         restaurants: []
       })
     }
 
     const restaurants = await searchRestaurants(params)
 
-    return NextResponse.json({
-      message: "Here are some restaurants I found:",
-      restaurants
+    if (restaurants && restaurants.length > 0) {
+      return NextResponse.json({
+        message: "Here are some restaurants I found:",
+        restaurants
+      })
+    } else {
+      return NextResponse.json({
+      message: "Sorry, I didn't find any restaurants for this query. Please try a different type or place.",
+      restaurants: []
     })
+    }
 
   } catch (error) {
     return NextResponse.json(
