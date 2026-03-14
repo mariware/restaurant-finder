@@ -25,11 +25,6 @@ export default function ChatRestaurantList({
 
   return (
     <div className="relative">
-      {!showScrollIndicator && (
-        <div className="pointer-events-none absolute top-0 left-0 right-0 flex justify-center bg-linear-to-b from-background from-50% to-transparent pt-2 pb-8 text-xs text-foreground">
-          scroll up here for more
-        </div>
-      )}
       <div
         ref={containerRef}
         onScroll={checkScroll}
