@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { validateCode, validateMessage } from "@/lib/validation"
 import { parseMessage } from "@/lib/parser"
+import { searchRestaurants } from "@/lib/foursquare"
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url)
@@ -24,15 +25,20 @@ export async function GET(req: NextRequest) {
 
   try {
     const params = await parseMessage(message!)
-    if (params.isValid) {
+
+    if (!params.isValid) {
       return NextResponse.json({
-        message: JSON.stringify(params)
-      })
-    } else {
-      return NextResponse.json({
-        message: "Please provide a valid restaurant query."
+        message: "Please provide a valid restaurant query.",
+        restaurants: []
       })
     }
+
+    const restaurants = await searchRestaurants(params)
+
+    return NextResponse.json({
+      message: "Here are some restaurants I found:",
+      restaurants
+    })
 
   } catch (error) {
     return NextResponse.json(

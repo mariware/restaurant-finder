@@ -11,14 +11,31 @@ export const SearchParamsSchema = z.object({
   open_now: nullableToUndefined(z.boolean()).optional()
 })
 
+function extractJSON(text: string) {
+  const match = text.match(/\{[\s\S]*\}/)
+  if (!match) {
+    throw new Error("No JSON object found in LLM response.")
+  }
+  return match[0]
+}
+
 export async function parseMessage(message: string): Promise<SearchParams> {
+  const apiKey = process.env.OPENROUTER_API_KEY
+  const model = process.env.OPENROUTER_API_MODEL
+
+  if (!apiKey || !model) {
+    throw new Error(
+      "Missing required env variables: OPENROUTER_API_KEY or OPENROUTER_API_MODEL"
+    )
+  }
+
   const prompt = `Extract restaurant search fields from the user sentence below.
 Reply with **only** a JSON object:
 
 {
   "isValid": boolean,
   "query": <food/place keywords>,
-  "location": <city/area or "">,
+  "location": <city/area>,
   "price": 1 | 2 | 3 | 4,
   "open_now": boolean
 }
@@ -35,17 +52,17 @@ Sentence: "${message}"
   const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
+      Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      model: process.env.OPENROUTER_API_MODEL,
+      model: model,
       messages: [{ role: "user", content: prompt }],
     }),
   })
 
   if (!res.ok) {
-    console.error("[PARSER] HTTP error:", res.status, res.statusText)
+    console.error("[parseMessage] HTTP error:", res.status, res.statusText)
     throw new Error("LLM request failed.")
   }
 
@@ -53,7 +70,14 @@ Sentence: "${message}"
   const rawContent = data.choices[0].message.content
   console.log("[parseMessage] Raw LLM response:", rawContent)
 
-  const parsed = JSON.parse(rawContent)
+  let parsed
+  try {
+    const jsonString = extractJSON(rawContent)
+    parsed = JSON.parse(jsonString)
+  } catch (err) {
+    console.error("[parseMessage] Failed to parse JSON:", rawContent)
+    throw new Error("Invalid JSON returned by LLM.")
+  }
   console.log("[parseMessage] JSON.parse result:", parsed)
 
   const validated = SearchParamsSchema.parse(parsed)

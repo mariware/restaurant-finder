@@ -37,7 +37,7 @@ export default function Page() {
         id: crypto.randomUUID(),
         role: "assistant",
         content: data.message ? data.message : "",
-        restaurants: []
+        restaurants: data.restaurants ? data.restaurants : []
       }
 
       setMessages(prev => [...prev, assistantMessage])
