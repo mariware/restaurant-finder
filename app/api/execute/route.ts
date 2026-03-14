@@ -33,24 +33,35 @@ export async function GET(req: NextRequest) {
       })
     }
 
-    const restaurants = await searchRestaurants(params)
+    let restaurants: any[] = []
 
-    if (restaurants && restaurants.length > 0) {
+    try {
+      restaurants = await searchRestaurants(params)
+    } catch (err) {
+      console.error("[api.execute] Restaurant search failed:", err)
+
+      return NextResponse.json({
+        message: "Sorry, I couldn't search for restaurants right now. Please try again shortly.",
+        restaurants: [],
+      })
+    }
+
+    if (restaurants.length > 0) {
       return NextResponse.json({
         message: "Here are some restaurants I found:",
         restaurants
       })
     } else {
       return NextResponse.json({
-      message: "Sorry, I didn't find any restaurants for this query. Please try a different type or place.",
-      restaurants: []
-    })
+        message: "Sorry, I didn't find any restaurants for this query. Please try a different type or place.",
+        restaurants: []
+      })
     }
 
   } catch (error) {
-    return NextResponse.json(
-      { error: "Internal Server Error" },
-      { status: 500 }
-    )
+    return NextResponse.json({
+      message: "Sorry, I couldn't understand this request. Could you rephrase it?",
+      restaurants: [],
+    })
   }
 }
