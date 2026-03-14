@@ -1,4 +1,3 @@
-import React from 'react'
 import ChatMessage from './ChatMessage'
 import ChatInput from './ChatInput'
 
@@ -10,9 +9,9 @@ interface ChatContainerProps {
 
 const ChatContainer = ({ messages, loading, onSend }: ChatContainerProps) => {
   return (
-    <div className="flex flex-col h-screen w-full md:max-w-md lg:max-w-lg md:mx-auto">
+    <div className="flex flex-col h-screen w-full md:max-w-md lg:max-w-lg xl:max-w-xl md:mx-auto">
       {/* Conversation History */}
-      <div className="flex-1 w-full overflow-y-auto p-4 space-y-2">
+      <div className="flex-1 w-full overflow-y-auto p-4 space-y-2 scrollbar-hide">
         {messages.map((message) => (
           <ChatMessage key={message.id} message={message} />
         ))}
